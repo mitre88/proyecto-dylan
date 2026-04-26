@@ -1,65 +1,126 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { useMemo } from "react";
+import { motion } from "framer-motion";
+import {
+  TOTAL_CHALLENGES,
+  TOTAL_LESSONS,
+  TOTAL_XP,
+  WORLDS,
+} from "@/data/worlds";
+import { useProgress } from "@/hooks/useProgress";
+import WorldCard from "@/components/WorldCard";
+import XPBar from "@/components/XPBar";
+import DylanAvatar from "@/components/DylanAvatar";
+import PixelButton from "@/components/PixelButton";
+
+export default function HomePage() {
+  const { state, hydrated, hasGem, isLessonDone, isChallengeDone } =
+    useProgress();
+
+  const lessonsDone = state.completedLessons.length;
+  const challengesDone = state.completedChallenges.length;
+
+  const continueHref = useMemo(() => {
+    if (!state.lastVisited) return null;
+    const { worldSlug, type, id } = state.lastVisited;
+    return type === "lesson"
+      ? `/mundo/${worldSlug}/leccion/${id}`
+      : `/mundo/${worldSlug}/desafio/${id}`;
+  }, [state.lastVisited]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="px-4 sm:px-8 py-6 sm:py-10 max-w-6xl mx-auto w-full">
+      <header className="text-center mb-6 sm:mb-10">
+        <motion.h1
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="font-display text-[14px] sm:text-2xl leading-relaxed text-white drop-shadow-[3px_3px_0_#000]"
+        >
+          PROYECTO DYLAN
+        </motion.h1>
+        <p className="font-body text-xl sm:text-2xl text-white drop-shadow-[2px_2px_0_#000] mt-2">
+          Aprende programación e IA — al estilo Minecraft
+        </p>
+      </header>
+
+      <section className="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-8 mb-6 pixel-border bg-[#1A1A1A]/70 backdrop-blur-sm p-4 sm:p-6">
+        <div className="flex items-center gap-4">
+          <DylanAvatar
+            color={hydrated ? state.avatar.color : "#5DBB46"}
+            mood="happy"
+            size={80}
+          />
+          <div>
+            <p className="font-display text-[10px] sm:text-xs text-white drop-shadow-[2px_2px_0_#000]">
+              {hydrated ? `Hola, ${state.avatar.name}` : "Hola, Dylan"}
+            </p>
+            <p className="font-body text-base sm:text-lg text-[#F8C300] mt-1">
+              {hydrated
+                ? `${lessonsDone}/${TOTAL_LESSONS} lecciones · ${challengesDone}/${TOTAL_CHALLENGES} desafíos`
+                : "cargando…"}
+            </p>
+            <p className="font-body text-base text-white">
+              {hydrated
+                ? `${state.earnedGems.length}/${WORLDS.length} mundos conquistados`
+                : ""}
+            </p>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+        <div className="flex-1 w-full">
+          <XPBar
+            xp={hydrated ? state.xp : 0}
+            maxXP={TOTAL_XP + TOTAL_LESSONS * 25}
+            label="XP TOTAL"
+          />
+        </div>
+        <div className="flex flex-col gap-2 w-full sm:w-auto">
+          {continueHref && (
+            <PixelButton href={continueHref} variant="gold" size="sm" fullWidth>
+              ▶ Continuar
+            </PixelButton>
+          )}
+          <PixelButton href="/perfil" variant="dirt" size="sm" fullWidth>
+            Mi perfil
+          </PixelButton>
+        </div>
+      </section>
+
+      <h2 className="font-display text-[11px] sm:text-sm text-white drop-shadow-[2px_2px_0_#000] mb-3 sm:mb-5 mt-6">
+        🗺  MAPA DE MUNDOS
+      </h2>
+
+      <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        {WORLDS.map((w, i) => {
+          const totalItems = w.lessons.length + w.challenges.length;
+          const doneItems =
+            w.lessons.filter((l) => isLessonDone(l.id)).length +
+            w.challenges.filter((c) => isChallengeDone(c.id)).length;
+          return (
+            <WorldCard
+              key={w.id}
+              world={w}
+              progress={hydrated ? doneItems / totalItems : 0}
+              earnedGem={hydrated ? hasGem(`${w.slug}-${w.gem}`) : false}
+              index={i}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          );
+        })}
+      </section>
+
+      <footer className="mt-10 text-center font-body text-base text-white drop-shadow-[2px_2px_0_#000]">
+        <p>Hecho con cariño por papá Alex 💚</p>
+        <p className="mt-2 text-sm opacity-80">
+          Tu progreso se guarda en este dispositivo (sin cookies, sin
+          servidores).
+        </p>
+        <p className="mt-3">
+          <Link href="/perfil" className="underline">
+            Personalizar avatar
+          </Link>
+        </p>
+      </footer>
     </div>
   );
 }
